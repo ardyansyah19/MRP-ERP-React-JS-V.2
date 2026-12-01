@@ -128,3 +128,13 @@ app.get('/api/mrp', (_q, r) => {
 
 const PORT = Number(process.env.PORT) || 4000;
 app.listen(PORT, () => console.log(`API berjalan di http://localhost:${PORT}`));
+import fs from 'fs';
+import path from 'path';
+const dir = path.join(__dirname, '..', 'data');
+const file = path.join(dir, 'db.json');
+fs.mkdirSync(dir, { recursive: true });
+export const db: any = fs.existsSync(file)
+  ? JSON.parse(fs.readFileSync(file, 'utf8'))
+  : { seq: {}, items: [], boms: [], orders: [], users: [] };
+export const save = () => fs.writeFileSync(file, JSON.stringify(db, null, 2));
+export const nextId = (t: string): number => (db.seq[t] = (db.seq[t] || 0) + 1);
